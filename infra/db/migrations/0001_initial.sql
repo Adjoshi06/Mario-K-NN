@@ -1,0 +1,2 @@
+-- Initial schema migration placeholder.
+-- Runtime currently uses SQLAlchemy metadata create_all on startup.

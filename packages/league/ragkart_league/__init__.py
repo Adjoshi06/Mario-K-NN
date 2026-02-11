@@ -1,0 +1,1 @@
+"""Cup scoring and leaderboard logic."""

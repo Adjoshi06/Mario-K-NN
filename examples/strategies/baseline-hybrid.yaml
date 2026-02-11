@@ -1,0 +1,38 @@
+apiVersion: ragkart/v1
+kind: Strategy
+metadata:
+  name: Baseline Hybrid
+  strategy_id: baseline-hybrid
+  version: 1.0.0
+  description: Hybrid retrieval baseline
+  tags: [baseline, hybrid]
+  owner: qa
+spec:
+  chunking:
+    method: fixed_tokens
+    chunk_size: 256
+    chunk_overlap: 32
+  retrieval:
+    mode: hybrid
+    top_k: 5
+    bm25_weight: 0.5
+    dense_weight: 0.5
+    dense_model: text-embedding-3-large
+  reranker:
+    enabled: false
+  query_rewrite:
+    enabled: false
+    policy: none
+  generation:
+    provider: openai
+    model: gpt-4o-mini
+    temperature: 0
+    max_output_tokens: 256
+    citation_mode: required
+  abstention:
+    policy: threshold
+    confidence_threshold: 0.2
+  budgets:
+    max_latency_ms: 10000
+    max_cost_usd_per_query: 0.1
+    enforcement_mode: warn

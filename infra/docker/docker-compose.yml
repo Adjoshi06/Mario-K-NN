@@ -1,0 +1,62 @@
+services:
+  ragkart-db:
+    image: pgvector/pgvector:pg16
+    container_name: ragkart-db
+    environment:
+      POSTGRES_USER: ragkart
+      POSTGRES_PASSWORD: ragkart
+      POSTGRES_DB: ragkart
+    ports:
+      - "5432:5432"
+    volumes:
+      - ragkart-db-data:/var/lib/postgresql/data
+
+  ragkart-queue:
+    image: redis:7-alpine
+    container_name: ragkart-queue
+    ports:
+      - "6379:6379"
+
+  ragkart-api:
+    build:
+      context: ../..
+      dockerfile: services/api/Dockerfile
+    container_name: ragkart-api
+    environment:
+      RAGKART_DATABASE_URL: postgresql+psycopg://ragkart:ragkart@ragkart-db:5432/ragkart
+      RAGKART_REDIS_URL: redis://ragkart-queue:6379/0
+      RAGKART_QUEUE_MODE: rq
+      RAGKART_VIEWER_TOKEN: viewer-token
+      RAGKART_OPERATOR_TOKEN: operator-token
+      RAGKART_ADMIN_TOKEN: admin-token
+    depends_on:
+      - ragkart-db
+      - ragkart-queue
+    ports:
+      - "8000:8000"
+
+  ragkart-worker:
+    build:
+      context: ../..
+      dockerfile: services/worker/Dockerfile
+    container_name: ragkart-worker
+    environment:
+      RAGKART_DATABASE_URL: postgresql+psycopg://ragkart:ragkart@ragkart-db:5432/ragkart
+      RAGKART_REDIS_URL: redis://ragkart-queue:6379/0
+      RAGKART_QUEUE_MODE: rq
+    depends_on:
+      - ragkart-db
+      - ragkart-queue
+
+  ragkart-ui:
+    build:
+      context: ../..
+      dockerfile: apps/ui/Dockerfile
+    container_name: ragkart-ui
+    ports:
+      - "5173:5173"
+    depends_on:
+      - ragkart-api
+
+volumes:
+  ragkart-db-data:

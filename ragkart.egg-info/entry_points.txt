@@ -1,0 +1,2 @@
+[console_scripts]
+ragkart = ragkart_cli.main:app
