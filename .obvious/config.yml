@@ -1,0 +1,8 @@
+# Repo policy for obvious automation on Adjoshi06/RAG-Kart.
+# Auto-detected from GitHub repo settings on 2026-09-24.
+repo: Adjoshi06/RAG-Kart
+default_branch: master
+merge:
+  # GitHub settings allow merge commit, squash, and rebase; squash is the chosen default.
+  method: squash
+require_human_merge: true
